@@ -3,7 +3,7 @@ data "aws_ami" "app_ami" {
 
   filter {
     name   = "name"
-    values = ["al2023-ami-2023*-x86_64"]
+    values = ["tomcat-*-prod-eua7ofzpq4eok"]
   }
 
   filter {
@@ -11,7 +11,7 @@ data "aws_ami" "app_ami" {
     values = ["hvm"]
   }
 
-  owners = ["amazon"]
+  owners = ["aws-marketplace"]
 }
 
 data "aws_vpc" "default" {
@@ -23,14 +23,6 @@ resource "aws_instance" "blog" {
   instance_type = var.instance_type
 
   vpc_security_group_ids = [aws_security_group.blog.id]
-
-  user_data = <<-EOF
-    #!/bin/bash
-    dnf install -y nginx
-    systemctl enable --now nginx
-  EOF
-
-  user_data_replace_on_change = true
 
   tags = {
     Name = "HelloWorld"
