@@ -3,7 +3,7 @@ data "aws_ami" "app_ami" {
 
   filter {
     name   = "name"
-    values = ["tomcat-*-prod-eua7ofzpq4eok"]
+    values = ["ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-amd64-server-*"]
   }
 
   filter {
@@ -11,7 +11,7 @@ data "aws_ami" "app_ami" {
     values = ["hvm"]
   }
 
-  owners = ["aws-marketplace"]
+  owners = ["099720109477"] # Canonical
 }
 
 data "aws_vpc" "default" {
@@ -23,6 +23,15 @@ resource "aws_instance" "blog" {
   instance_type = var.instance_type
 
   vpc_security_group_ids = [aws_security_group.blog.id]
+
+  user_data                   = <<-EOF
+    #!/bin/bash
+    export DEBIAN_FRONTEND=noninteractive
+    apt-get update -y
+    apt-get install -y nginx
+    systemctl enable --now nginx
+  EOF
+  user_data_replace_on_change = true
 
   tags = {
     Name = "HelloWorld"
